@@ -1,1 +1,130 @@
-test
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CicloRank - Gestione Gare & Cronometraggio</title>
+  <meta name="theme-color" content="#2E7D4F" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <link rel="stylesheet" href="style.css" />
+  <!-- Libreria client-side per leggere/scrivere file Excel (.xlsx) senza server -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js" defer></script>
+</head>
+<body>
+  <div class="app-container">
+    <!-- BARRA SUPERIORE -->
+    <header class="top-bar">
+      <div class="card input-card">
+        <div class="card-label" data-i18n="GrpInserisciNumero">INSERIRE NUMERO</div>
+        <input id="txtInserisciNumero" type="number" min="1" placeholder="Pett." class="bib-input" />
+        <div id="lblNomeAnteprima" class="preview-label"></div>
+      </div>
+
+      <div class="card quick-card">
+        <input id="txtUltimo" type="number" min="1" class="bib-input" title="Ultimo passaggio (editabile)" />
+        <div id="lblAnteprimaUltimo" class="preview-label"></div>
+      </div>
+
+      <div class="card quick-card">
+        <input id="txtPenultimo" type="number" min="1" class="bib-input" title="Penultimo passaggio (editabile)" />
+        <div id="lblAnteprimaPenultimo" class="preview-label"></div>
+      </div>
+
+      <div class="card quick-card">
+        <input id="txtTerzultimo" type="number" min="1" class="bib-input" title="Terzultimo passaggio (editabile)" />
+        <div id="lblAnteprimaTerzultimo" class="preview-label"></div>
+      </div>
+
+      <button id="btnDatiGara" class="btn btn-warn" data-i18n="BtnDatiGara">DATI<br>GARA</button>
+      <button id="btnCaricaDati" class="btn btn-info" data-i18n="BtnCaricaDati">CARICA<br>CICLISTI</button>
+      <input id="fileAnagrafica" type="file" accept=".xlsx,.csv,.txt" hidden />
+      <button id="btnAzzeraDati" class="btn btn-danger" data-i18n="BtnAzzeraDati">AZZERA<br>DATI</button>
+    </header>
+
+    <!-- AREA CENTRALE -->
+    <main class="center-area">
+      <!-- Griglia Cronometraggio -->
+      <section class="card grid-card left-grid">
+        <div class="table-wrap">
+          <table id="tblCronometraggio">
+            <thead id="theadCronometraggio"></thead>
+            <tbody id="tbodyCronometraggio"></tbody>
+          </table>
+        </div>
+        <div class="sub-grid-bar">
+          <button id="btnImportaSessione" class="btn-icon" title="Importa Sessione (.json)">⬆️</button>
+          <input id="fileSessione" type="file" accept=".json" hidden />
+          <button id="btnEsportaSessione" class="btn-icon" title="Esporta Sessione (.json)">⬇️</button>
+        </div>
+      </section>
+
+      <!-- Griglia Classifiche -->
+      <section class="card grid-card right-grid">
+        <div class="right-toolbar">
+          <div class="toolbar-group">
+            <label for="cmbFiltroCategoria" data-i18n="LblFiltroCategoria">Categoria:</label>
+            <select id="cmbFiltroCategoria"></select>
+          </div>
+          <div class="toolbar-group">
+            <label for="cmbLingua" data-i18n="LblLingua">Lingua:</label>
+            <select id="cmbLingua"></select>
+            <button id="btnToggleTema" class="btn-icon" title="Cambia tema">🌙</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="tblClassifiche">
+            <thead>
+              <tr>
+                <th data-i18n="ColPos">Pos</th>
+                <th data-i18n="ColPett">Pett.</th>
+                <th data-i18n="ColNome">Nome</th>
+                <th data-i18n="ColCat">Cat.</th>
+                <th data-i18n="ColGiri">Giri</th>
+                <th data-i18n="ColTempo">Tempo</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyClassifiche"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- BARRA INFERIORE -->
+    <footer class="bottom-bar">
+      <div class="timer-group">
+        <div id="lblCronometro" class="clock">00:00:00</div>
+        <button id="btnStart" class="btn btn-success" data-i18n="BtnStart">Start</button>
+        <button id="btnPausa" class="btn btn-warn" data-i18n="BtnPausa">Pausa</button>
+        <button id="btnAzzeraTimer" class="btn btn-danger hidden" data-i18n="BtnAzzeraTimer">Azzera</button>
+      </div>
+      <div class="export-group">
+        <a class="btn btn-kofi" href="https://ko-fi.com/alessio75vc" target="_blank" rel="noopener" title="Supporta">❤️</a>
+        <button id="btnEsportaExcel" class="btn btn-excel" data-i18n="BtnEsportaExcel">ESPORTA EXCEL</button>
+        <button id="btnEsportaPdf" class="btn btn-pdf" data-i18n="BtnEsportaPdf">ESPORTA PDF</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- MODALE DATI GARA -->
+  <dialog id="dlgDatiGara" class="modal">
+    <form method="dialog" id="formDatiGara">
+      <h3 data-i18n="DlgDatiTitle">Dati Intestazione Gara</h3>
+      <label>Comitato / Federazione <input id="inpComitato" type="text" /></label>
+      <label>Organizzazione <input id="inpOrg" type="text" /></label>
+      <label>Denominazione <input id="inpDenom" type="text" /></label>
+      <label>Località <input id="inpLoc" type="text" /></label>
+      <label>Data <input id="inpData" type="text" /></label>
+      <label>Sport <input id="inpSport" type="text" placeholder="Ciclismo, MTB, Running..." /></label>
+      <div class="modal-actions">
+        <button type="submit" value="cancel" class="btn">Annulla</button>
+        <button type="submit" value="ok" class="btn btn-success">SALVA DATI</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="i18n.js"></script>
+  <script src="excel.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
