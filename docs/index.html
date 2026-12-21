@@ -8,8 +8,6 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icon-192.png" />
   <link rel="stylesheet" href="style.css" />
-  <!-- Libreria client-side per leggere/scrivere file Excel (.xlsx) senza server -->
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js" defer></script>
 </head>
 <body>
   <div class="app-container">
@@ -17,45 +15,57 @@
     <header class="top-bar">
       <div class="card input-card">
         <div class="card-label" data-i18n="GrpInserisciNumero">INSERIRE NUMERO</div>
-        <input id="txtInserisciNumero" type="number" min="1" placeholder="Pett." class="bib-input" />
+        <input id="txtInserisciNumero" type="text" inputmode="numeric" autocomplete="off" class="bib-input" />
         <div id="lblNomeAnteprima" class="preview-label"></div>
       </div>
 
       <div class="card quick-card">
-        <input id="txtUltimo" type="number" min="1" class="bib-input" title="Ultimo passaggio (editabile)" />
+        <input id="txtUltimo" type="text" inputmode="numeric" autocomplete="off" class="bib-input" />
         <div id="lblAnteprimaUltimo" class="preview-label"></div>
       </div>
 
       <div class="card quick-card">
-        <input id="txtPenultimo" type="number" min="1" class="bib-input" title="Penultimo passaggio (editabile)" />
+        <input id="txtPenultimo" type="text" inputmode="numeric" autocomplete="off" class="bib-input" />
         <div id="lblAnteprimaPenultimo" class="preview-label"></div>
       </div>
 
       <div class="card quick-card">
-        <input id="txtTerzultimo" type="number" min="1" class="bib-input" title="Terzultimo passaggio (editabile)" />
+        <input id="txtTerzultimo" type="text" inputmode="numeric" autocomplete="off" class="bib-input" />
         <div id="lblAnteprimaTerzultimo" class="preview-label"></div>
       </div>
 
-      <button id="btnDatiGara" class="btn btn-warn" data-i18n="BtnDatiGara">DATI<br>GARA</button>
-      <button id="btnCaricaDati" class="btn btn-info" data-i18n="BtnCaricaDati">CARICA<br>CICLISTI</button>
+      <button id="btnDatiGara" class="btn btn-warn" data-i18n-html="BtnDatiGara">DATI<br>GARA</button>
+      <button id="btnCaricaDati" class="btn btn-info" data-i18n-html="BtnCaricaDati">CARICA<br>CICLISTI</button>
       <input id="fileAnagrafica" type="file" accept=".xlsx,.csv,.txt" hidden />
-      <button id="btnAzzeraDati" class="btn btn-danger" data-i18n="BtnAzzeraDati">AZZERA<br>DATI</button>
+      <button id="btnAzzeraDati" class="btn btn-danger" data-i18n-html="BtnAzzeraDati">AZZERA<br>DATI</button>
     </header>
 
     <!-- AREA CENTRALE -->
     <main class="center-area">
       <!-- Griglia Cronometraggio -->
       <section class="card grid-card left-grid">
-        <div class="table-wrap">
+        <div class="table-wrap" id="wrapCronometraggio">
           <table id="tblCronometraggio">
             <thead id="theadCronometraggio"></thead>
             <tbody id="tbodyCronometraggio"></tbody>
           </table>
         </div>
         <div class="sub-grid-bar">
-          <button id="btnImportaSessione" class="btn-icon" title="Importa Sessione (.json)">⬆️</button>
+          <button id="btnImportaSessione" class="btn-icon" aria-label="Importa Sessione">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" />
+              <path d="M12 16V5" />
+              <path d="M8 9l4-4 4 4" />
+            </svg>
+          </button>
           <input id="fileSessione" type="file" accept=".json" hidden />
-          <button id="btnEsportaSessione" class="btn-icon" title="Esporta Sessione (.json)">⬇️</button>
+          <button id="btnEsportaSessione" class="btn-icon" aria-label="Esporta Sessione">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" />
+              <path d="M12 5v11" />
+              <path d="M8 12l4 4 4-4" />
+            </svg>
+          </button>
         </div>
       </section>
 
@@ -69,7 +79,7 @@
           <div class="toolbar-group">
             <label for="cmbLingua" data-i18n="LblLingua">Lingua:</label>
             <select id="cmbLingua"></select>
-            <button id="btnToggleTema" class="btn-icon" title="Cambia tema">🌙</button>
+            <button id="btnToggleTema" class="btn-icon" aria-label="Cambia tema"></button>
           </div>
         </div>
         <div class="table-wrap">
@@ -96,10 +106,15 @@
         <div id="lblCronometro" class="clock">00:00:00</div>
         <button id="btnStart" class="btn btn-success" data-i18n="BtnStart">Start</button>
         <button id="btnPausa" class="btn btn-warn" data-i18n="BtnPausa">Pausa</button>
-        <button id="btnAzzeraTimer" class="btn btn-danger hidden" data-i18n="BtnAzzeraTimer">Azzera</button>
+        <button id="btnAzzeraTimer" class="btn btn-reset-timer hidden" data-i18n="BtnAzzeraTimer">Azzera</button>
       </div>
       <div class="export-group">
-        <a class="btn btn-kofi" href="https://ko-fi.com/alessio75vc" target="_blank" rel="noopener" title="Supporta">❤️</a>
+        <a id="btnKoFi" class="btn btn-kofi" href="https://ko-fi.com/alessio75vc" target="_blank" rel="noopener" aria-label="Supporta">
+          <svg viewBox="0 0 24 24" width="20" height="20">
+            <path d="M12 20.5C12 20.5 3.5 15.2 3.5 9.1C3.5 6.2 5.7 4 8.4 4C10.1 4 11.4 4.9 12 6.2C12.6 4.9 13.9 4 15.6 4C18.3 4 20.5 6.2 20.5 9.1C20.5 15.2 12 20.5 12 20.5Z" fill="#fa5b00" stroke="#d64800" stroke-width="1.2" stroke-linejoin="round"/>
+            <path d="M6.4 8.6C6.6 7.1 7.6 6.1 8.8 5.9" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </a>
         <button id="btnEsportaExcel" class="btn btn-excel" data-i18n="BtnEsportaExcel">ESPORTA EXCEL</button>
         <button id="btnEsportaPdf" class="btn btn-pdf" data-i18n="BtnEsportaPdf">ESPORTA PDF</button>
       </div>
@@ -110,15 +125,15 @@
   <dialog id="dlgDatiGara" class="modal">
     <form method="dialog" id="formDatiGara">
       <h3 data-i18n="DlgDatiTitle">Dati Intestazione Gara</h3>
-      <label>Comitato / Federazione <input id="inpComitato" type="text" /></label>
-      <label>Organizzazione <input id="inpOrg" type="text" /></label>
-      <label>Denominazione <input id="inpDenom" type="text" /></label>
-      <label>Località <input id="inpLoc" type="text" /></label>
-      <label>Data <input id="inpData" type="text" /></label>
-      <label>Sport <input id="inpSport" type="text" placeholder="Ciclismo, MTB, Running..." /></label>
+      <label><span data-i18n="LblComitato">Comitato / Federazione:</span><input id="inpComitato" type="text" /></label>
+      <label><span data-i18n="LblOrg">Organizzazione:</span><input id="inpOrg" type="text" /></label>
+      <label><span data-i18n="LblDenom">Denominazione:</span><input id="inpDenom" type="text" /></label>
+      <label><span data-i18n="LblLoc">Località:</span><input id="inpLoc" type="text" /></label>
+      <label><span data-i18n="LblData">Data:</span><input id="inpData" type="text" /></label>
+      <label><span data-i18n="LblSport">Sport:</span><input id="inpSport" type="text" /></label>
       <div class="modal-actions">
-        <button type="submit" value="cancel" class="btn">Annulla</button>
-        <button type="submit" value="ok" class="btn btn-success">SALVA DATI</button>
+        <button type="submit" value="cancel" class="btn btn-neutral" data-i18n="BtnAnnulla">Annulla</button>
+        <button type="submit" value="ok" class="btn btn-success" data-i18n="BtnSalvaDati">SALVA DATI</button>
       </div>
     </form>
   </dialog>
